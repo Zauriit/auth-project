@@ -5,27 +5,9 @@ from sqlalchemy import create_engine, Column, Integer, String
 from sqlalchemy.orm import declarative_base, sessionmaker, Session
 from passlib.context import CryptContext
 
-# --- база данных SQLite ---
-engine = create_engine("sqlite:///users.db", connect_args={"check_same_thread": False})
-SessionLocal = sessionmaker(bind=engine)
-Base = declarative_base()
+from database import get_db, User
 
-class User(Base):
-    __tablename__ = "users"
-    id = Column(Integer, primary_key=True, index=True)
-    username = Column(String, unique=True, index=True)
-    password_hash = Column(String)
-
-Base.metadata.create_all(bind=engine)
-
-def get_db():
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
-
-# --- приложение ---
+ 
 app = FastAPI()
 
 config = AuthXConfig()
@@ -61,4 +43,5 @@ def login(data: AuthSchema, response: Response, db: Session = Depends(get_db)):
 
 @app.get("/protected", dependencies=[Depends(security.access_token_required)])
 def protected():
-    return {"data": "TOP secret"}
+    return {"data": "Информация для авторизованных пользователей"}
+
